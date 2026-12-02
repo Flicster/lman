@@ -47,7 +47,7 @@ The desktop window runs on macOS, Windows, and Linux. Remote servers are Linux a
 
 ### Terminal command
 
-`lman` is installed with Go. It is not in the release. You need [Go 1.26.10](https://go.dev/dl/) or newer.
+`lman` is installed with Go. It is not in the release. You need [Go 1.26.11](https://go.dev/dl/) or newer.
 
 ```sh
 go install github.com/Flicster/lman/cmd/lman@latest
