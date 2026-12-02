@@ -2,6 +2,34 @@ package domain
 
 import "regexp"
 
+// Names and flags spelled the same way in the catalog and the install classifier.
+const (
+	flagVersion  = "--version"
+	flagHelp     = "--help"
+	flagDashHelp = "-help"
+
+	toolPython  = "python"
+	toolPython3 = "python3"
+	toolNode    = "node"
+	toolJava    = "java"
+	toolRustc   = "rustc"
+	toolRustup  = "rustup"
+	toolRuby    = "ruby"
+	toolPHP     = "php"
+	toolGCC     = "gcc"
+	toolClang   = "clang"
+	toolGXX     = "g++"
+	toolCPP     = "c++"
+	toolClangXX = "clang++"
+	toolDotnet  = "dotnet"
+	toolVBC     = "vbc"
+
+	mgrNVM   = "nvm"
+	mgrFNM   = "fnm"
+	mgrScoop = "scoop"
+	mgrSnap  = "snap"
+)
+
 // Catalog returns the programming languages Lman knows. Markup languages are out of scope.
 func Catalog() []Definition {
 	return []Definition{
@@ -38,15 +66,15 @@ func Catalog() []Definition {
 			DocsURL:    "https://go.dev/doc/",
 		},
 		{
-			ID:             "python",
+			ID:             toolPython,
 			Name:           "Python",
-			Aliases:        []string{"py", "python3"},
-			Primaries:      []string{"python3", "python"},
+			Aliases:        []string{"py", toolPython3},
+			Primaries:      []string{toolPython3, toolPython},
 			BinaryGlob:     "python*",
 			Binary:         regexp.MustCompile(`^python(3(\.\d+)?)?$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`Python (\d+\.\d+\.\d+\S*)`),
-			Tools:          []string{"python3", "python", "pip3", "pip"},
+			Tools:          []string{toolPython3, toolPython, "pip3", "pip"},
 			Search: []string{
 				"~/.pyenv/versions/*/bin/python3",
 				"{brew}/Cellar/python@*/*/bin/python3.*",
@@ -59,26 +87,26 @@ func Catalog() []Definition {
 			},
 			DarwinStubs: []string{"/usr/bin/python3"},
 			Hints: []Hint{
-				{Tool: "python3", Purpose: "runs the interpreter and scripts"},
+				{Tool: toolPython3, Purpose: "runs the interpreter and scripts"},
 				{Tool: "pip", Purpose: "installs packages into the current environment"},
 				{Tool: "uv", Purpose: "manages projects, virtual environments and Python versions"},
 				{Tool: "uvx", Purpose: "runs Python tools without installing them"},
 			},
 			EnvVars:    []string{"PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONDONTWRITEBYTECODE", "VIRTUAL_ENV", "PIP_INDEX_URL"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://docs.python.org/3/",
 		},
 		{
 			ID:             "javascript",
 			Name:           "JavaScript",
-			Aliases:        []string{"js", "node", "nodejs"},
-			Primaries:      []string{"node"},
+			Aliases:        []string{"js", toolNode, "nodejs"},
+			Primaries:      []string{toolNode},
 			BinaryGlob:     "node*",
 			Binary:         regexp.MustCompile(`^node$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`v(\d+\.\d+\.\d+)`),
 			VersionPrefix:  "v",
-			Tools:          []string{"node", "npm", "npx", "corepack"},
+			Tools:          []string{toolNode, "npm", "npx", "corepack"},
 			Search: []string{
 				"~/.nvm/versions/node/*/bin/node",
 				"{brew}/Cellar/node/*/bin/node",
@@ -92,24 +120,24 @@ func Catalog() []Definition {
 				"{appdata}/nvm/*/node",
 			},
 			Hints: []Hint{
-				{Tool: "node", Purpose: "runs JavaScript outside the browser"},
+				{Tool: toolNode, Purpose: "runs JavaScript outside the browser"},
 				{Tool: "npm", Purpose: "installs packages and runs package.json scripts"},
 				{Tool: "npx", Purpose: "runs a package binary without installing it globally"},
 			},
 			EnvVars:    []string{"NODE_PATH", "NODE_OPTIONS", "NODE_ENV", "NPM_CONFIG_PREFIX", "NPM_CONFIG_REGISTRY", "NVM_DIR"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://nodejs.org/docs/latest/api/",
 		},
 		{
-			ID:             "java",
+			ID:             toolJava,
 			Name:           "Java",
 			Aliases:        []string{"jdk"},
-			Primaries:      []string{"java"},
+			Primaries:      []string{toolJava},
 			BinaryGlob:     "java*",
 			Binary:         regexp.MustCompile(`^java$`),
 			VersionArgs:    []string{"-version"},
 			VersionPattern: regexp.MustCompile(`version "([^"]+)"`),
-			Tools:          []string{"java", "javac", "jar", "jshell", "javadoc", "keytool"},
+			Tools:          []string{toolJava, "javac", "jar", "jshell", "javadoc", "keytool"},
 			Search: []string{
 				"/Library/Java/JavaVirtualMachines/*/Contents/Home/bin/java",
 				"{brew}/Cellar/openjdk/*/libexec/openjdk.jdk/Contents/Home/bin/java",
@@ -124,46 +152,46 @@ func Catalog() []Definition {
 			},
 			DarwinStubs: []string{"/usr/bin/java", "/usr/bin/javac"},
 			Hints: []Hint{
-				{Tool: "java", Purpose: "runs applications and .jar files"},
+				{Tool: toolJava, Purpose: "runs applications and .jar files"},
 				{Tool: "javac", Purpose: "compiles sources"},
 				{Tool: "jshell", Purpose: "interactive shell"},
 				{Tool: "mvn / gradle", Purpose: "build tools installed separately"},
 			},
 			EnvVars:    []string{"JAVA_HOME", "JDK_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "CLASSPATH"},
-			ManualArgs: []string{"-help"},
+			ManualArgs: []string{flagDashHelp},
 			DocsURL:    "https://docs.oracle.com/en/java/",
 		},
 		{
 			ID:             "rust",
 			Name:           "Rust",
-			Primaries:      []string{"rustc"},
+			Primaries:      []string{toolRustc},
 			BinaryGlob:     "rustc*",
 			Binary:         regexp.MustCompile(`^rustc$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`rustc (\d+\.\d+\.\d+\S*)`),
-			Tools:          []string{"rustc", "cargo", "rustdoc", "rustfmt", "cargo-clippy", "clippy-driver"},
+			Tools:          []string{toolRustc, "cargo", "rustdoc", "rustfmt", "cargo-clippy", "clippy-driver"},
 			Search: []string{
 				"~/.rustup/toolchains/*/bin/rustc",
 				"{brew}/Cellar/rust/*/bin/rustc",
 			},
 			Hints: []Hint{
 				{Tool: "cargo", Purpose: "builds, tests and manages crates"},
-				{Tool: "rustup", Purpose: "installs and switches toolchains"},
-				{Tool: "rustc", Purpose: "compiler"},
+				{Tool: toolRustup, Purpose: "installs and switches toolchains"},
+				{Tool: toolRustc, Purpose: "compiler"},
 			},
 			EnvVars:    []string{"RUSTUP_HOME", "CARGO_HOME", "RUSTUP_TOOLCHAIN", "RUSTFLAGS", "CARGO_TARGET_DIR"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://doc.rust-lang.org/",
 		},
 		{
-			ID:             "ruby",
+			ID:             toolRuby,
 			Name:           "Ruby",
-			Primaries:      []string{"ruby"},
+			Primaries:      []string{toolRuby},
 			BinaryGlob:     "ruby*",
 			Binary:         regexp.MustCompile(`^ruby$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`ruby (\d+\.\d+\.\d+)`),
-			Tools:          []string{"ruby", "gem", "irb", "bundle", "bundler", "erb"},
+			Tools:          []string{toolRuby, "gem", "irb", "bundle", "bundler", "erb"},
 			Search: []string{
 				"~/.rbenv/versions/*/bin/ruby",
 				"~/.rubies/*/bin/ruby",
@@ -178,18 +206,18 @@ func Catalog() []Definition {
 				{Tool: "irb", Purpose: "interactive console"},
 			},
 			EnvVars:    []string{"GEM_HOME", "GEM_PATH", "RUBYOPT", "RUBYLIB", "BUNDLE_PATH"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://www.ruby-lang.org/en/documentation/",
 		},
 		{
-			ID:             "php",
+			ID:             toolPHP,
 			Name:           "PHP",
-			Primaries:      []string{"php"},
+			Primaries:      []string{toolPHP},
 			BinaryGlob:     "php*",
 			Binary:         regexp.MustCompile(`^php(\d+(\.\d+)?)?$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`PHP (\d+\.\d+\.\d+\S*)`),
-			Tools:          []string{"php", "pecl", "pear", "phpize"},
+			Tools:          []string{toolPHP, "pecl", "pear", "phpize"},
 			Search: []string{
 				"{brew}/Cellar/php/*/bin/php",
 				"{brew}/Cellar/php@*/*/bin/php",
@@ -201,20 +229,20 @@ func Catalog() []Definition {
 				{Tool: "php -S", Purpose: "built-in development web server"},
 			},
 			EnvVars:    []string{"PHPRC", "PHP_INI_SCAN_DIR", "COMPOSER_HOME"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://www.php.net/docs.php",
 		},
 		{
 			ID:             "c",
 			Name:           "C",
-			Aliases:        []string{"gcc", "clang"},
-			Primaries:      []string{"gcc", "clang", "cc"},
+			Aliases:        []string{toolGCC, toolClang},
+			Primaries:      []string{toolGCC, toolClang, "cc"},
 			BinaryGlob:     "gcc*",
 			Globs:          []string{"clang*", "cc*"},
 			Binary:         regexp.MustCompile(`^(gcc|clang|cc)(-[\d.]+)?$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`(\d+\.\d+\.\d+)`),
-			Tools:          []string{"gcc", "clang", "cc"},
+			Tools:          []string{toolGCC, toolClang, "cc"},
 			Search: []string{
 				"{brew}/Cellar/gcc/*/bin/gcc-*",
 				"{brew}/Cellar/llvm/*/bin/clang",
@@ -224,25 +252,25 @@ func Catalog() []Definition {
 				"~/scoop/apps/llvm/*/bin/clang",
 			},
 			Hints: []Hint{
-				{Tool: "gcc", Purpose: "GNU compiler"},
-				{Tool: "clang", Purpose: "LLVM compiler, the default on macOS"},
+				{Tool: toolGCC, Purpose: "GNU compiler"},
+				{Tool: toolClang, Purpose: "LLVM compiler, the default on macOS"},
 				{Tool: "make", Purpose: "builds projects from a Makefile"},
 			},
 			EnvVars:    []string{"CC", "CFLAGS", "CPATH", "C_INCLUDE_PATH", "LIBRARY_PATH"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://gcc.gnu.org/onlinedocs/",
 		},
 		{
 			ID:             "cpp",
 			Name:           "C++",
-			Aliases:        []string{"c++", "cplusplus"},
-			Primaries:      []string{"g++", "clang++", "c++"},
+			Aliases:        []string{toolCPP, "cplusplus"},
+			Primaries:      []string{toolGXX, toolClangXX, toolCPP},
 			BinaryGlob:     "g++*",
 			Globs:          []string{"clang++*", "c++*"},
 			Binary:         regexp.MustCompile(`^(g\+\+|clang\+\+|c\+\+)(-[\d.]+)?$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`(\d+\.\d+\.\d+)`),
-			Tools:          []string{"g++", "clang++", "c++"},
+			Tools:          []string{toolGXX, toolClangXX, toolCPP},
 			Search: []string{
 				"{brew}/Cellar/gcc/*/bin/g++-*",
 				"{brew}/Cellar/llvm/*/bin/clang++",
@@ -252,24 +280,24 @@ func Catalog() []Definition {
 				"~/scoop/apps/llvm/*/bin/clang++",
 			},
 			Hints: []Hint{
-				{Tool: "g++", Purpose: "GNU compiler"},
-				{Tool: "clang++", Purpose: "LLVM compiler"},
+				{Tool: toolGXX, Purpose: "GNU compiler"},
+				{Tool: toolClangXX, Purpose: "LLVM compiler"},
 				{Tool: "cmake", Purpose: "generates build files"},
 			},
 			EnvVars:    []string{"CXX", "CXXFLAGS", "CPLUS_INCLUDE_PATH"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://en.cppreference.com/",
 		},
 		{
 			ID:             "csharp",
 			Name:           "C#",
-			Aliases:        []string{"cs", "csharp", "dotnet"},
-			Primaries:      []string{"dotnet"},
+			Aliases:        []string{"cs", "csharp", toolDotnet},
+			Primaries:      []string{toolDotnet},
 			BinaryGlob:     "dotnet*",
 			Binary:         regexp.MustCompile(`^dotnet$`),
-			VersionArgs:    []string{"--version"},
+			VersionArgs:    []string{flagVersion},
 			VersionPattern: regexp.MustCompile(`(\d+\.\d+\.\d+\S*)`),
-			Tools:          []string{"dotnet"},
+			Tools:          []string{toolDotnet},
 			Search: []string{
 				"~/.dotnet/dotnet",
 				"/usr/local/share/dotnet/dotnet",
@@ -282,26 +310,26 @@ func Catalog() []Definition {
 				"~/scoop/apps/dotnet-sdk/*/bin/dotnet",
 			},
 			Hints: []Hint{
-				{Tool: "dotnet", Purpose: "builds, runs and tests projects"},
+				{Tool: toolDotnet, Purpose: "builds, runs and tests projects"},
 				{Tool: "dotnet new", Purpose: "creates a project"},
 				{Tool: "nuget", Purpose: "package manager used by dotnet restore"},
 			},
 			EnvVars:    []string{"DOTNET_ROOT", "DOTNET_CLI_HOME", "NUGET_PACKAGES", "DOTNET_ROLL_FORWARD"},
-			ManualArgs: []string{"--help"},
+			ManualArgs: []string{flagHelp},
 			DocsURL:    "https://learn.microsoft.com/dotnet/csharp/",
 		},
 		{
 			ID:             "vb",
 			Name:           "Visual Basic",
 			Aliases:        []string{"vb", "vbnet", "visualbasic"},
-			Primaries:      []string{"vbc", "vbnc"},
+			Primaries:      []string{toolVBC, "vbnc"},
 			BinaryGlob:     "vbc*",
 			Globs:          []string{"vbnc*"},
 			Binary:         regexp.MustCompile(`^(vbc|vbnc)(\.dll)?$`),
-			VersionArgs:    []string{"-help"},
+			VersionArgs:    []string{flagDashHelp},
 			VersionPattern: regexp.MustCompile(`[Vv]ersion (\d+\.\d+\.\d+)`),
 			PathVersion:    regexp.MustCompile(`sdk/(\d+\.\d+\.\d+[^/]*)/`),
-			Tools:          []string{"vbc", "vbnc"},
+			Tools:          []string{toolVBC, "vbnc"},
 			Search: []string{
 				"~/.dotnet/sdk/*/Roslyn/bincore/vbc.dll",
 				"/usr/local/share/dotnet/sdk/*/Roslyn/bincore/vbc.dll",
@@ -310,11 +338,11 @@ func Catalog() []Definition {
 				"{programfiles}/Microsoft Visual Studio/*/MSBuild/Current/Bin/Roslyn/vbc.exe",
 			},
 			Hints: []Hint{
-				{Tool: "vbc", Purpose: "Visual Basic compiler; the .NET SDK ships it next to C#"},
+				{Tool: toolVBC, Purpose: "Visual Basic compiler; the .NET SDK ships it next to C#"},
 				{Tool: "dotnet build", Purpose: "builds a Visual Basic project"},
 			},
 			EnvVars:    []string{"DOTNET_ROOT", "NUGET_PACKAGES"},
-			ManualArgs: []string{"-help"},
+			ManualArgs: []string{flagDashHelp},
 			DocsURL:    "https://learn.microsoft.com/dotnet/visual-basic/",
 		},
 	}

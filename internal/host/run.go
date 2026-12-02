@@ -26,13 +26,15 @@ func runCmd(ctx context.Context, cmd *exec.Cmd) error {
 	case err := <-done:
 		return err
 	case <-ctx.Done():
+		// Reap the process before returning. Wait reports the kill signal,
+		// and the caller needs the cancellation that caused it.
 		if err := stop(); err != nil && cmd.Process != nil {
 			if killErr := cmd.Process.Kill(); killErr != nil {
-				<-done
+				<-done //nolint:errcheck // killed because ctx ended; Wait's error is that signal
 				return errors.Join(ctx.Err(), killErr)
 			}
 		}
-		<-done
+		<-done //nolint:errcheck // killed because ctx ended; Wait's error is that signal
 		return ctx.Err()
 	}
 }

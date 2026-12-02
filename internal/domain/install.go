@@ -24,27 +24,27 @@ type layout struct {
 
 var layouts = []layout{
 	{manager: "brew", root: "Cellar", brew: true, depth: 2, withPackage: true},
-	{manager: "nvm", root: ".nvm/versions/node", depth: 1},
-	{manager: "nvm", root: "AppData/Roaming/nvm", depth: 1},
+	{manager: mgrNVM, root: ".nvm/versions/node", depth: 1},
+	{manager: mgrNVM, root: "AppData/Roaming/nvm", depth: 1},
 	{manager: "pyenv", root: ".pyenv/versions", depth: 1},
-	{manager: "rustup", root: ".rustup/toolchains", depth: 1, withPackage: true},
+	{manager: toolRustup, root: ".rustup/toolchains", depth: 1, withPackage: true},
 	{manager: "rbenv", root: ".rbenv/versions", depth: 1},
 	{manager: "sdkman", root: ".sdkman/candidates", depth: 2},
 	{manager: "asdf", root: ".asdf/installs", depth: 2},
 	{manager: "mise", root: ".local/share/mise/installs", depth: 2},
-	{manager: "fnm", root: ".local/share/fnm/node-versions", depth: 1},
-	{manager: "fnm", root: "Library/Application Support/fnm/node-versions", depth: 1},
+	{manager: mgrFNM, root: ".local/share/fnm/node-versions", depth: 1},
+	{manager: mgrFNM, root: "Library/Application Support/fnm/node-versions", depth: 1},
 	{manager: "volta", root: ".volta/tools/image", depth: 2},
 	{manager: "uv", root: ".local/share/uv/python", depth: 1},
-	{manager: "scoop", root: "scoop/apps", depth: 2, withPackage: true},
-	{manager: "snap", root: "snap", abs: true, depth: 2, withPackage: true},
+	{manager: mgrScoop, root: "scoop/apps", depth: 2, withPackage: true},
+	{manager: mgrSnap, root: mgrSnap, abs: true, depth: 2, withPackage: true},
 }
 
 // homeManagers keep every version in its own directory under the home directory,
 // so deleting that directory removes the version.
 var homeManagers = map[string]bool{
-	"nvm": true, "pyenv": true, "rbenv": true, "sdkman": true, "asdf": true,
-	"mise": true, "fnm": true, "volta": true, "uv": true,
+	mgrNVM: true, "pyenv": true, "rbenv": true, "sdkman": true, "asdf": true,
+	"mise": true, mgrFNM: true, "volta": true, "uv": true,
 }
 
 // versionDirPrefixes are toolchain names that may precede a version in a directory
@@ -52,13 +52,13 @@ var homeManagers = map[string]bool{
 // of the name. A substring is not enough, so "21" does not own "client-21".
 var versionDirPrefixes = []string{
 	"go", "golang",
-	"python", "python3",
-	"node", "nodejs",
-	"jdk", "jre", "openjdk", "java", "temurin",
-	"ruby", "php",
-	"rust", "rustc",
-	"dotnet",
-	"gcc", "clang",
+	toolPython, toolPython3,
+	toolNode, "nodejs",
+	"jdk", "jre", "openjdk", toolJava, "temurin",
+	toolRuby, toolPHP,
+	"rust", toolRustc,
+	toolDotnet,
+	toolGCC, toolClang,
 }
 
 // jdkBundle is a macOS JDK bundle: the directory up to ".jdk" is the installation.
@@ -166,8 +166,8 @@ var packageCommands = map[string]string{
 	"apt":    "sudo apt remove ",
 	"dnf":    "sudo dnf remove ",
 	"pacman": "sudo pacman -R ",
-	"snap":   "sudo snap remove ",
-	"scoop":  "scoop uninstall ",
+	mgrSnap:  "sudo snap remove ",
+	mgrScoop: "scoop uninstall ",
 }
 
 // PlanRemoval decides how to delete a version. Lman deletes only what belongs to the user:
@@ -195,12 +195,12 @@ func PlanRemoval(v Version, p Platform, home string) (Removal, error) {
 			return Removal{}, &ManualRemovalError{}
 		}
 		return Removal{Dir: keg}, nil
-	case "rustup":
+	case toolRustup:
 		if home == "" || !packageName.MatchString(m.Package) {
 			return Removal{}, &ManualRemovalError{}
 		}
-		return Removal{Command: []string{home + "/.cargo/bin/" + executable("rustup", p), "toolchain", "uninstall", m.Package}}, nil
-	case "apt", "dnf", "pacman", "snap", "scoop":
+		return Removal{Command: []string{home + "/.cargo/bin/" + executable(toolRustup, p), "toolchain", "uninstall", m.Package}}, nil
+	case "apt", "dnf", "pacman", mgrSnap, mgrScoop:
 		if !packageName.MatchString(m.Package) {
 			return Removal{}, &ManualRemovalError{}
 		}
